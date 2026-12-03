@@ -49,7 +49,9 @@ void main(void)
     WISP_getDataBuffers(&wispData);
     WISP_registerCallback_WRITE(&write_callback);
     WISP_setMode(MODE_READ | MODE_WRITE | MODE_USES_SEL);
-    WISP_setAbortConditions(CMD_ID_ACK | CMD_ID_READ | CMD_ID_WRITE);
+    /* Do not abort on ACK: re-entering WISP_doRFID (CRC + RX setup) takes longer
+     * than the reader's ACK->Req_RN gap, so every Read/Write access was missed. */
+    WISP_setAbortConditions(CMD_ID_READ | CMD_ID_WRITE);
 
     camera_session_init(&session);
     wispData.epcBuf[0] = CAMERA_TAG_ID;

@@ -299,7 +299,17 @@ public sealed class R420Transport(string epc, ushort antenna, ushort mode, TimeS
         finally
         {
             if (client.Connected)
-                await RequestAsync(41, LlrpWire.Dword(currentAccess), cancellation);
+            {
+                try
+                {
+                    await RequestAsync(41, LlrpWire.Dword(currentAccess), cancellation);
+                }
+                catch (ReaderException) when (client.Connected)
+                {
+                    // The AccessSpec's OperationCountValue=1 stop trigger makes the reader delete it
+                    // after it runs, so the explicit delete can fail with "AccessSpecID invalid".
+                }
+            }
         }
     }
 
