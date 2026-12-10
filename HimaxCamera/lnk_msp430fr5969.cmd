@@ -154,6 +154,7 @@ SECTIONS
     } > FRAM | FRAM_AFTER_CAMERA | FRAM2
 
     .camera_frame : {} > CAMERA_FRAME, type = NOINIT
+    .TI.persistent : {} > FRAM_AFTER_CAMERA  /* #pragma PERSISTENT: set at load, kept across resets */
 
     .bss        : {} > RAM                /* GLOBAL & STATIC VARS              */
     .data       : {} > RAM                /* GLOBAL & STATIC VARS              */

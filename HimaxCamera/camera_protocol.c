@@ -1,3 +1,4 @@
+#include <msp430.h>
 #include "camera_protocol.h"
 #include <string.h>
 
@@ -24,6 +25,43 @@ void camera_session_init(camera_session_t *session)
 {
     memset(session, 0, sizeof(*session));
     session->selected_chunk = CAMERA_STATUS_CHUNK;
+    session->magic = CAMERA_SESSION_MAGIC;
+}
+
+/* Called at every power-up: start fresh after flashing, otherwise keep the last result
+ * (and the frame in FRAM). A capture still marked BUSY is pending (requested, or cut off
+ * by power loss): run it now while the storage capacitor is full, up to
+ * CAMERA_CAPTURE_TRIES times, then give up with CAMERA_POWER_LOST. */
+uint8_t camera_session_boot(camera_session_t *session)
+{
+    uint8_t run_capture = 0;
+    uint16_t reset_cause = 0, v;
+    /* SYSRSTIV lists every pending reset cause, highest priority first; reading pops one. */
+    while ((v = SYSRSTIV) != 0)
+        if (reset_cause == 0)
+            reset_cause = v;
+    if (session->magic != CAMERA_SESSION_MAGIC)
+        camera_session_init(session);
+    else if (session->state == CAMERA_BUSY)
+    {
+        /* A capture was interrupted: record why the MCU reset (status byte 27, which
+         * otherwise holds frame_count_after, only set on a frame timeout). */
+        session->diag.frame_count_after = (uint8_t)reset_cause;
+        if (session->capture_tries < CAMERA_CAPTURE_TRIES)
+        {
+            session->capture_tries++;
+            run_capture = 1;
+        }
+        else
+        {
+            session->state = CAMERA_ERROR;
+            session->error = CAMERA_POWER_LOST;
+            session->has_frame = 0;
+        }
+    }
+    session->selected_chunk = CAMERA_STATUS_CHUNK;
+    session->boot_count++;
+    return run_capture;
 }
 
 uint8_t camera_command(camera_session_t *session, uint16_t command)
@@ -38,6 +76,7 @@ uint8_t camera_command(camera_session_t *session, uint16_t command)
         session->has_frame = 0;
         session->state = CAMERA_BUSY;
         session->error = CAMERA_OK;
+        session->capture_tries = 0;
         return 1;
     }
     if (command == CAMERA_STATUS_CMD)
@@ -97,6 +136,7 @@ void camera_window(const camera_session_t *session, const uint8_t *image, uint8_
         window[28] = session->diag.mode_select;
         window[29] = session->diag.uca0_stat;
         window[30] = session->diag.lvld_max;
+        window[31] = (uint8_t)session->boot_count;
     }
     else if (session->state == CAMERA_READY && session->has_frame)
     {
