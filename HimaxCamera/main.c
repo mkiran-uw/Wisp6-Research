@@ -65,7 +65,8 @@ void main(void)
     command = CAMERA_CAPTURE_CMD | CAMERA_TEST_PATTERN;
     if (camera_command(&session, command))
     {
-        error = camera_capture(image, (uint8_t)((command & CAMERA_TEST_PATTERN) != 0));
+        error = camera_capture(image, (uint8_t)((command & CAMERA_TEST_PATTERN) != 0), CAPTURE_TIMEOUT_MS,
+                               &session.diag);
         camera_complete(&session, error, image);
         if (error == CAMERA_OK)
             blink_capture_status(20);
@@ -91,7 +92,8 @@ void main(void)
             else if (camera_command(&session, command))
             {
                 camera_window(&session, image, wispData.readBufPtr);
-                error = camera_capture(image, (uint8_t)((command & CAMERA_TEST_PATTERN) != 0));
+                error = camera_capture(image, (uint8_t)((command & CAMERA_TEST_PATTERN) != 0), CAPTURE_TIMEOUT_MS,
+                                       &session.diag);
                 camera_complete(&session, error, image);
             }
             camera_window(&session, image, wispData.readBufPtr);

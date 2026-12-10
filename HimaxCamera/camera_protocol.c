@@ -88,6 +88,15 @@ void camera_window(const camera_session_t *session, const uint8_t *image, uint8_
         put_word(window + 16, session->has_frame ? session->checksum : 0);
         window[18] = CAMERA_CHUNK_SIZE;
         window[19] = (uint8_t)((session->capture_command & CAMERA_TEST_PATTERN) != 0);
+        window[20] = (uint8_t)(session->diag.flags | (session->diag.i2c_attempts << 4));
+        window[21] = session->diag.pins_seen;
+        put_word(window + 22, session->diag.fvld_edges);
+        put_word(window + 24, session->diag.dma_remaining);
+        window[26] = session->diag.frame_count_before;
+        window[27] = session->diag.frame_count_after;
+        window[28] = session->diag.mode_select;
+        window[29] = session->diag.uca0_stat;
+        window[30] = session->diag.lvld_max;
     }
     else if (session->state == CAMERA_READY && session->has_frame)
     {
