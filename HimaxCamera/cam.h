@@ -13,6 +13,9 @@
 #define CAMERA_STATUS_CMD    0x4000U
 #define CAMERA_CAPTURE_CMD   0x8000U
 #define CAMERA_TEST_PATTERN  0x0100U
+/* Debug: keep the camera streaming for 10 s (to probe PCLK/D0 with a multimeter). */
+#define CAMERA_LONG_CAPTURE  0x0200U
+#define CAMERA_LONG_CAPTURE_MS 10000U
 #define CAMERA_STATUS_CHUNK  0xFFFFU
 
 #endif

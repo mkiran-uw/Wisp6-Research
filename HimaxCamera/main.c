@@ -35,7 +35,7 @@ static void run_capture(void)
 {
     camera_error_t error = camera_capture(image,
         (uint8_t)((session.capture_command & CAMERA_TEST_PATTERN) != 0),
-        CAPTURE_TIMEOUT_MS,
+        (session.capture_command & CAMERA_LONG_CAPTURE) ? CAMERA_LONG_CAPTURE_MS : CAPTURE_TIMEOUT_MS,
         &session.diag);
     camera_complete(&session, error, image);
 }

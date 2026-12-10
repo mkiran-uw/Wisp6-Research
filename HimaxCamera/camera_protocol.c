@@ -67,7 +67,7 @@ uint8_t camera_session_boot(camera_session_t *session)
 uint8_t camera_command(camera_session_t *session, uint16_t command)
 {
     session->selected_chunk = CAMERA_STATUS_CHUNK;
-    if ((command & 0xFE00U) == CAMERA_CAPTURE_CMD)
+    if ((command & 0xFC00U) == CAMERA_CAPTURE_CMD)
     {
         if (session->has_request && command == session->capture_command)
             return 0;
