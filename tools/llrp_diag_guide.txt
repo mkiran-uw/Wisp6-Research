@@ -1,0 +1,20 @@
+GUIDE TO RUN llrp_diag.py
+
+1. Build -> Debug -> continue on CCS, then stop
+2. Unplug FET (debugger)
+3. Power wisp with 3.3V, GND is P3 middle pin, 3v3 is P4 bottom pin
+4. Connect to R420 over eth
+5. Close itemtest (reader only accepts one program at a time)
+6. Check that the reader sees the wisp: 
+- python -I llrp_diag.py 169.254.1.1 inv --mode 0 --seconds 5
+7. Using the EPC in step 6, run a capture and read result:
+- python -I llrp_diag.py 169.254.1.1 read CA01000000000000006067FF --mode 0 --select --write 0x8101 --then-read 4 --seconds 12
+
+Field            | Our result                           | With a working PCLK
+-----------------+--------------------------------------+------------------------
+state / error    | 3 / 5 (frame timeout)                | 2 / 0
+token            | Matches the number sent (0x8101 -> 1)| Same
+frame_count      | 0xff -> 0x15 (camera is streaming)   | Not recorded on success
+FVLD, P2.0 (D0)  | HL (toggling)                        | HL
+PCLK             | -L (never High)                      | HL
+dma_left         | 19764 (no bytes received)            | 0
